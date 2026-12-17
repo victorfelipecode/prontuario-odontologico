@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prontuário · Clínica Exemplo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+</head>
+<body>
+  <div id="carregando" class="carregando" role="status">
+    <p>Carregando…</p>
+    <button type="button" id="btn-carregando-arquivo" class="btn-link" hidden>Usar sem login (modo arquivo)</button>
+  </div>
+  <div id="tela-perfis" class="tela" hidden></div>
+  <div id="tela-pacientes" class="tela" hidden></div>
+
+  <div id="tela-prontuario" class="tela" hidden>
+    <div class="cab-impressao" aria-hidden="true">
+      <div>
+        <p id="imp-clinica-nome" class="imp-nome"></p>
+        <p id="imp-clinica-det" class="imp-det"></p>
+      </div>
+      <div class="imp-dir">
+        <p id="imp-paciente" class="imp-pac"></p>
+        <p id="imp-data" class="imp-det"></p>
+      </div>
+    </div>
+    <header class="topo">
+      <div class="topo-marca">
+        <img id="clinica-logo" alt="" hidden>
+        <div>
+          <h1 id="clinica-nome">Clínica Exemplo</h1>
+          <p id="clinica-detalhes" class="clinica-detalhes"></p>
+        </div>
+      </div>
+      <div class="topo-estado">
+        <span id="estado-salvamento" role="status" aria-live="polite"></span>
+        <span id="perfil-ativo" class="perfil-ativo" hidden></span>
+        <button type="button" id="btn-trocar-perfil" class="btn btn-sec" hidden>Trocar perfil</button>
+      </div>
+    </header>
+
+    <div class="barra-acoes" role="toolbar" aria-label="Ações do prontuário">
+      <button type="button" id="btn-pacientes" class="btn btn-sec" hidden>← Pacientes</button>
+      <button type="button" id="btn-novo" class="btn btn-sec">Novo</button>
+      <button type="button" id="btn-abrir" class="btn btn-sec">Abrir arquivo</button>
+      <button type="button" id="btn-salvar" class="btn btn-prim" hidden>Salvar</button>
+      <button type="button" id="btn-salvar-arquivo" class="btn btn-prim">Salvar arquivo</button>
+      <button type="button" id="btn-imprimir" class="btn btn-sec">Imprimir/PDF</button>
+      <button type="button" id="btn-importar" class="btn btn-sec" hidden>Importar arquivos</button>
+      <button type="button" id="btn-historico" class="btn btn-sec" hidden>Histórico</button>
+    </div>
+
+    <div id="faixa-versao" class="faixa-versao" role="status" hidden>
+      <span id="faixa-versao-texto"></span>
+      <button type="button" id="btn-restaurar" class="btn btn-prim">Restaurar esta versão</button>
+      <button type="button" id="btn-voltar-atual" class="btn btn-sec">Voltar à versão atual</button>
+    </div>
+
+    <div id="alertas" class="alertas" role="status" aria-live="polite" hidden></div>
+
+    <nav class="menu-secoes" aria-label="Seções do prontuário">
+      <a href="#secao-identificacao">1 Identificação</a>
+      <a href="#secao-queixa">2 Queixa</a>
+      <a href="#secao-anamneseMedica">3 Anamnese médica</a>
+      <a href="#secao-anamneseOdonto">4 Anamnese odonto</a>
+      <a href="#secao-exame">5 Exame</a>
+      <a href="#secao-odontograma">6 Odontograma</a>
+      <a href="#secao-plano">7 Plano</a>
+      <a href="#secao-evolucao">8 Evolução</a>
+      <a href="#secao-termo">9 Termo</a>
+    </nav>
+
+    <main class="prontuario">
+      <div id="form-secoes"></div>
+
+      <section class="secao" id="secao-odontograma">
+        <h2><span class="num">6</span> Odontograma</h2>
+        <div id="odontograma"></div>
+      </section>
+      <section class="secao" id="secao-plano">
+        <h2><span class="num">7</span> Plano de tratamento</h2>
+        <div id="plano"></div>
+      </section>
+      <section class="secao" id="secao-evolucao">
+        <h2><span class="num">8</span> Evolução clínica</h2>
+        <div id="evolucao"></div>
+      </section>
+      <section class="secao" id="secao-termo">
+        <h2><span class="num">9</span> Termo e assinaturas</h2>
+        <div id="termo"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

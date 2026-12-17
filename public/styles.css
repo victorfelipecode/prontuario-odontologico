@@ -1,0 +1,186 @@
+:root {
+  --destaque: #167373;
+  --texto: #1d2b2b;
+  --suave: #5a6b6b;
+  --borda: #d5dede;
+  --borda-campo: #6f8080; /* bordas de campos: contraste >= 3:1 sobre branco */
+  --fundo: #f4f7f7;
+  --alerta: #b3261e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; }
+body { margin: 0; background: var(--fundo); line-height: 1.4; }
+.tela { max-width: 64rem; margin: 0 auto; padding: 0 1rem 3rem; }
+
+.topo { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: 1rem 0 .5rem; }
+.topo-marca { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.topo-marca img { max-height: 3rem; max-width: 100%; }
+.topo h1 { margin: 0; font-size: 1.5rem; color: var(--destaque); letter-spacing: .02em; }
+.clinica-detalhes { margin: 0; font-size: .85rem; color: var(--suave); }
+.topo-estado { display: flex; align-items: center; gap: .75rem; font-size: .9rem; color: var(--suave); }
+
+.barra-acoes { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem 0; }
+.btn { font: inherit; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid var(--destaque); cursor: pointer; min-height: 2.5rem; }
+.btn-prim { background: var(--destaque); color: #fff; }
+.btn-sec { background: #fff; color: var(--destaque); }
+/* Foco visível em todos os controles (contraste >= 3:1 sobre branco e sobre o fundo claro) */
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+.alertas { background: #fdecea; color: var(--alerta); border: 1px solid var(--alerta); border-radius: .5rem; padding: .6rem .9rem; font-weight: 600; margin: .5rem 0; }
+
+.menu-secoes { position: sticky; top: 0; z-index: 5; display: flex; gap: .25rem; overflow-x: auto; background: var(--fundo); padding: .5rem 0; border-bottom: 1px solid var(--borda); }
+.menu-secoes a { white-space: nowrap; padding: .35rem .7rem; border-radius: 1rem; text-decoration: none; color: var(--destaque); font-size: .9rem; border: 1px solid transparent; }
+.menu-secoes a:hover { border-color: var(--destaque); }
+
+.secao { background: #fff; border: 1px solid var(--borda); border-radius: .75rem; padding: 1.25rem; margin: 1rem 0; }
+.secao h2 { margin: 0 0 1rem; font-size: 1.15rem; display: flex; align-items: center; gap: .6rem; }
+.num { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--destaque); color: #fff; font-size: .95rem; flex: none; }
+
+.grade { display: grid; grid-template-columns: 1fr; gap: .9rem 1.25rem; }
+.campo { min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+.campo > label, legend { font-size: .9rem; font-weight: 600; }
+.campo input[type=text], .campo input[type=date], .campo select, .campo textarea {
+  font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--borda-campo); border-radius: .4rem; background: #fff; color: inherit;
+}
+.campo textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: var(--alerta) !important; background: #fff6f5 !important; }
+fieldset.grupo { border: 0; padding: 0; margin: 0; min-width: 0; }
+.opcoes { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.opcao { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; cursor: pointer; font-weight: 400; }
+.opcao input { width: 1.15rem; height: 1.15rem; accent-color: var(--destaque); }
+.simnao { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+.simnao input[type=text] { flex: 1 1 14rem; width: auto; }
+.linha-idade { display: flex; align-items: center; gap: .6rem; }
+.linha-idade input { flex: 1; min-width: 0; }
+.idade { color: var(--suave); font-size: .9rem; white-space: nowrap; }
+.campo.critico legend::after { content: " ⚠"; color: var(--alerta); }
+
+@media (min-width: 768px) {
+  .grade { grid-template-columns: 1fr 1fr; }
+  .campo.longa { grid-column: 1 / -1; }
+}
+
+/* Odontograma */
+.odo-decidua { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .75rem; cursor: pointer; }
+.odo-decidua input { width: 1.15rem; height: 1.15rem; accent-color: var(--destaque); }
+.odo-arcadas { display: flex; flex-direction: column; gap: 1rem; }
+.odo-bloco-titulo { margin: 0 0 .25rem; font-size: .85rem; font-weight: 600; color: var(--suave); }
+.odo-linha { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.25rem; margin-bottom: .35rem; }
+.odo-quadrante { display: flex; gap: .2rem; }
+.odo-dente { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 2.6rem; min-height: 3.1rem; padding: .15rem 0;
+  font: inherit; color: #1d2b2b; background: #fff; border: 1px solid #5a6b6b; border-radius: .4rem; cursor: pointer; }
+.odo-dente:hover { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque); }
+.odo-n { font-size: .75rem; line-height: 1.1; }
+.odo-s { font-size: .95rem; font-weight: 700; line-height: 1.3; min-height: 1.2em; }
+.odo-legenda { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .85rem; }
+.odo-legenda li { display: inline-flex; align-items: center; gap: .3rem; }
+.odo-simbolo { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.4rem; padding: 0 .2rem; border: 1px solid #5a6b6b; border-radius: .3rem;
+  font-size: .75rem; font-weight: 700; color: #1d2b2b; }
+.odo-neutro { background: #fff; }
+.odo-dialogo { border: 1px solid var(--borda); border-radius: .75rem; padding: 1.1rem; width: min(26rem, calc(100vw - 2rem)); color: var(--texto); }
+.odo-dialogo::backdrop { background: rgba(0, 0, 0, .4); }
+.odo-titulo { margin: 0 0 .75rem; font-size: 1.1rem; }
+.odo-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem .75rem; margin-bottom: .75rem; }
+.odo-opcao { display: flex; align-items: center; gap: .35rem; min-height: 2.2rem; cursor: pointer; font-size: .9rem; }
+.odo-opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--destaque); }
+.odo-obs { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; font-weight: 600; }
+.odo-obs input { font: inherit; font-weight: 400; padding: .5rem .6rem; border: 1px solid var(--borda-campo); border-radius: .4rem; }
+.odo-aviso { margin: .5rem 0 0; font-size: .85rem; color: var(--alerta); }
+.odo-aviso:empty { display: none; }
+.odo-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 480px) { .odo-opcoes { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .odo-quadrante { width: 100%; }
+  .odo-dente { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+/* Plano de tratamento e evolução */
+.tab-linha { display: grid; gap: .5rem; align-items: start; padding: .5rem 0; border-bottom: 1px solid var(--borda); }
+.tab-cab { font-size: .85rem; font-weight: 600; color: var(--suave); border-bottom-width: 2px; }
+.tab-celula { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.tab-celula input, .tab-celula select, .tab-celula textarea {
+  font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--borda-campo); border-radius: .4rem; background: #fff; color: inherit; }
+.tab-celula textarea { resize: vertical; }
+.tab-rotulo { font-size: .85rem; font-weight: 600; color: var(--suave); }
+.tab-add { margin-top: .75rem; }
+.tab-total { margin: .75rem 0 0; font-weight: 700; font-size: 1.05rem; text-align: right; }
+.tab-cab { display: none; }
+.tab-linha:not(.tab-cab) { padding: .75rem; margin-bottom: .5rem; border: 1px solid var(--borda); border-radius: .5rem; }
+@media (min-width: 768px) {
+  .tab-cab { display: grid; }
+  .tab-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tab-linha, .tab-linha:not(.tab-cab) { padding: .5rem 0; margin: 0; border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; }
+  #plano .tab-linha { grid-template-columns: 7rem 1fr 9rem 9.5rem 6rem; }
+  #evolucao .tab-linha { grid-template-columns: 9rem 1fr 1.3fr 10rem 6rem; }
+}
+
+/* Faixa de alertas, termo e elementos só de impressão */
+.alertas-titulo { display: block; }
+.alertas-lista { margin: .25rem 0 0; padding-left: 1.2rem; }
+.cab-impressao, .imp-valor { display: none; }
+.termo-texto { margin: 0 0 1rem; text-align: justify; }
+.termo-linha { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: 1.5rem; }
+.termo-campo { flex: 1 1 12rem; }
+.termo-campo > span { font-size: .9rem; font-weight: 600; }
+.termo-campo input { font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda-campo); border-radius: .4rem; width: 100%; }
+.assinaturas { display: grid; grid-template-columns: 1fr; gap: 2.5rem 2rem; padding-top: 2.5rem; }
+.assinatura-linha { border-top: 1px solid var(--texto); }
+.assinatura-legenda { margin: .3rem 0 0; font-size: .9rem; text-align: center; }
+@media (min-width: 640px) { .assinaturas { grid-template-columns: 1fr 1fr; } }
+
+/* Entrada: login e "Quem está usando?" */
+#tela-perfis { min-height: 100vh; display: grid; place-items: center; }
+.perfis-caixa { width: 100%; max-width: 30rem; background: #fff; border: 1px solid var(--borda); border-radius: .75rem; padding: 1.5rem; text-align: center; }
+.perfis-caixa h1 { margin: 0 0 .25rem; font-size: 1.4rem; color: var(--destaque); }
+.perfis-sub { margin: 0 0 1rem; color: var(--suave); font-size: .9rem; }
+.perfis-form { display: flex; flex-direction: column; gap: .4rem; text-align: left; margin-top: 1rem; }
+.perfis-form label { font-size: .9rem; font-weight: 600; }
+.perfis-form input { font: inherit; padding: .55rem .6rem; border: 1px solid var(--borda-campo); border-radius: .4rem; width: 100%; }
+.perfis-form input[readonly] { background: var(--fundo); color: var(--suave); }
+.perfis-form .btn { margin-top: .5rem; }
+.perfis-erro { min-height: 1.2em; margin: .25rem 0 0; color: var(--alerta); font-size: .9rem; font-weight: 600; }
+.perfis-extras { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin-top: 1rem; }
+.btn-link { font: inherit; background: none; border: 0; padding: .35rem; color: var(--destaque); text-decoration: underline; cursor: pointer; min-height: 2.25rem; }
+.perfis-lista { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.perfil-item { position: relative; width: 8rem; display: flex; flex-direction: column; align-items: center; }
+.perfil-item.expirado .perfil-avatar { opacity: .55; }
+.perfil-botao { font: inherit; display: flex; flex-direction: column; align-items: center; gap: .4rem; background: none; border: 2px solid transparent; border-radius: .75rem; padding: .6rem; cursor: pointer; width: 100%; color: inherit; }
+.perfil-botao:hover, .perfil-botao:focus-visible { border-color: var(--destaque); }
+.perfil-avatar { display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; color: #fff; font-size: 1.5rem; font-weight: 700; }
+.perfil-avatar-mini { width: 1.7rem; height: 1.7rem; font-size: .75rem; }
+.perfil-nome { font-weight: 600; word-break: break-word; }
+.perfil-dica { font-size: .8rem; color: var(--alerta); font-weight: 600; }
+.perfil-menu { font-size: .85rem; }
+.perfil-menu summary { cursor: pointer; list-style: none; padding: .25rem .6rem; color: var(--suave); border-radius: .4rem; }
+.perfil-ativo { display: inline-flex; align-items: center; gap: .4rem; color: var(--texto); font-weight: 600; }
+
+/* Histórico de versões e modo somente leitura */
+.faixa-versao { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .8rem; margin: .5rem 0; background: #fff7e0; border: 1px solid #e0b84a; border-radius: .5rem; font-weight: 600; }
+.faixa-versao span { flex: 1 1 14rem; }
+.historico-dialogo h2 { margin: 0 0 .75rem; font-size: 1.1rem; color: var(--destaque); }
+.historico-lista { list-style: none; margin: 0 0 1rem; padding: 0; max-height: 50vh; overflow: auto; }
+.historico-lista li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .4rem 0; border-bottom: 1px solid var(--borda); }
+.somente-leitura .secao { opacity: .9; }
+
+/* Tela de pacientes */
+.pac-topo { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: 1rem 0 .5rem; }
+.pac-topo h1 { margin: 0; font-size: 1.5rem; color: var(--destaque); }
+.pac-acoes { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem 0; }
+.pac-busca { display: flex; flex-direction: column; gap: .25rem; margin: .5rem 0; }
+.pac-busca label { font-size: .9rem; font-weight: 600; }
+.pac-busca-campo { font: inherit; width: 100%; padding: .65rem .75rem; border: 1px solid var(--borda-campo); border-radius: .5rem; background: #fff; color: inherit; }
+.pac-contagem { margin: .5rem 0 0; font-size: .9rem; color: var(--suave); min-height: 1.2em; }
+.pac-aviso { margin: .5rem 0; color: var(--suave); }
+.pac-lista { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.pac-linha { font: inherit; width: 100%; text-align: left; display: flex; flex-direction: column; gap: .15rem; padding: .7rem .9rem; background: #fff; border: 1px solid var(--borda); border-radius: .5rem; cursor: pointer; color: inherit; min-height: 2.75rem; }
+.pac-linha:hover { border-color: var(--destaque); }
+.pac-nome { font-weight: 600; overflow-wrap: anywhere; }
+.pac-alerta { color: var(--alerta); }
+.pac-detalhes { font-size: .85rem; color: var(--suave); overflow-wrap: anywhere; }
+
+/* Carregando */
+.carregando { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; font-size: 1.1rem; color: var(--suave); }
+.carregando[hidden] { display: none; }

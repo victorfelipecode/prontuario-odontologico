@@ -1,0 +1,65 @@
+/* Impressão A4 retrato, margens 12 mm. */
+@page { size: A4 portrait; margin: 12mm; }
+
+html, body { background: #fff; color: #000; font-size: 10pt; }
+html { scroll-behavior: auto; }
+.tela { max-width: none; margin: 0; padding: 0; }
+
+/* Some na impressão */
+.topo, .barra-acoes, .faixa-versao, .menu-secoes, #estado-salvamento, #tela-perfis, #tela-pacientes,
+dialog, button:not(.odo-dente), .odo-decidua, .tab-acao, .imp-oculto { display: none !important; }
+
+/* Cabeçalho de impressão */
+.cab-impressao { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 8mm;
+  border-bottom: 2px solid var(--destaque); padding-bottom: 3mm; margin-bottom: 4mm; }
+.cab-impressao p { margin: 0; }
+.imp-nome { font-size: 16pt; font-weight: 700; color: var(--destaque); }
+.imp-pac { font-size: 12pt; font-weight: 700; }
+.imp-det { font-size: 9pt; color: #333; }
+.imp-dir { text-align: right; }
+
+/* Valores como texto */
+.imp-valor { display: block !important; padding: 1pt 0; border-bottom: 1px dotted #999; min-height: 1.2em; overflow-wrap: anywhere; }
+.imp-area { white-space: pre-wrap; }
+.simnao .imp-valor, .grupo > .imp-valor { display: block !important; }
+
+/* Alertas */
+.alertas { border: 1.5pt solid var(--alerta); margin: 0 0 4mm; padding: 2mm 3mm; break-inside: avoid; }
+
+/* Seções */
+.secao { border: 0; border-radius: 0; padding: 0; margin: 0 0 5mm; background: transparent; }
+.secao h2 { font-size: 12pt; margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid var(--destaque); break-after: avoid; }
+.secao h2 { display: block; }
+.num { display: inline; background: transparent !important; color: var(--destaque); width: auto; height: auto; border-radius: 0; font-size: 12pt; }
+.num::after { content: "."; }
+.grade { grid-template-columns: 1fr 1fr; gap: 2.5mm 6mm; }
+.campo.longa { grid-column: 1 / -1; }
+.campo { break-inside: avoid; }
+.campo > label, legend { font-size: 9pt; }
+
+/* Odontograma */
+#secao-odontograma, #secao-termo, .assinaturas, .odo-arcadas, .odo-legenda { break-inside: avoid; }
+.odo-dente { width: 9mm; min-height: 10mm; border: 1px solid #000; cursor: default; }
+.odo-quadrante { gap: 1mm; }
+.odo-n { font-size: 8pt; }
+.odo-s { font-size: 11pt; }
+.odo-legenda { font-size: 9pt; }
+.odo-simbolo { border: 1px solid #000; }
+.odo-dente, .odo-simbolo, .alertas, .num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* Tabelas */
+#plano .tab { break-inside: avoid; }
+.tab-linha { break-inside: avoid; }
+.tab-cab { display: grid; }
+.tab-rotulo { display: none; }
+.tab-linha, .tab-linha:not(.tab-cab) { padding: 1mm 0; margin: 0; border: 0; border-bottom: 1px solid #999; border-radius: 0; gap: 3mm; }
+.tab-cab { font-size: 9pt; border-bottom: 1.5pt solid #000; }
+#plano .tab-linha { grid-template-columns: 18mm 1fr 24mm 26mm; }
+#evolucao .tab-linha { grid-template-columns: 20mm 1fr 1.3fr 30mm; }
+.tab-celula .imp-valor { border-bottom: 0; }
+.tab-total { font-size: 10.5pt; }
+
+/* Termo e assinaturas */
+.termo-texto { font-size: 10pt; margin-bottom: 4mm; }
+.termo-linha { gap: 4mm 8mm; margin-bottom: 4mm; }
+.assinaturas { grid-template-columns: 1fr 1fr; padding-top: 14mm; gap: 12mm; }

@@ -1,0 +1,39 @@
+rules_version = '2';
+// Tudo negado por padrão. Só quem tem documento em autorizados/{e-mail em minúsculas} acessa.
+// Sem exclusão pela página (retenção de 20 anos); versões só podem ser criadas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/autorizados/$(request.auth.token.email.lower()));
+    }
+
+    // O app lê o próprio documento ao entrar (mesmo inexistente, para tratar como "sem acesso").
+    match /autorizados/{email} {
+      allow read: if request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+
+    match /pacientes/{id} {
+      allow read, create, update: if autorizado();
+      allow delete: if false;
+
+      match /versoes/{versao} {
+        allow read, create: if autorizado();
+        allow update, delete: if false;
+      }
+    }
+
+    // Atualizar o índice nunca pode apagar entradas existentes (protege a busca de ser zerada).
+    match /indice/{doc} {
+      allow read, create: if autorizado();
+      allow update: if autorizado()
+        && request.resource.data.lista.keys().hasAll(resource.data.lista.keys());
+      allow delete: if false;
+    }
+  }
+}
