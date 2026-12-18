@@ -182,6 +182,8 @@ function aplicarModo() {
   for (const id of ['btn-pacientes', 'btn-salvar', 'btn-historico', 'btn-importar', 'btn-trocar-perfil']) {
     document.getElementById(id).hidden = !nuvem;
   }
+  // No modo arquivo, volta para o login/perfis (só quando há Firebase configurado).
+  document.getElementById('btn-entrar-perfil').hidden = nuvem || !configEfetiva();
   const ativo = document.getElementById('perfil-ativo');
   ativo.hidden = !(nuvem && estado.perfil);
   if (!ativo.hidden) {
@@ -233,6 +235,20 @@ function trocarPerfil() {
   estado.db = null;
   limparPacienteAberto({ descartarRascunho: descartou });
   telaPerfis.mostrarPerfis();
+}
+
+// Sai do modo arquivo para a tela de login/perfis.
+function entrarComPerfil() {
+  const descartou = estado.sujo;
+  if (descartou && !confirm('Há alterações não salvas. Entrar com um perfil mesmo assim?')) return;
+  abandonouEntrada = false;
+  limparPacienteAberto({ descartarRascunho: descartou });
+  if (telaPerfis) {
+    mostrarTela(null);
+    telaPerfis.iniciar();
+  } else {
+    iniciarEntrada();
+  }
 }
 
 function voltarParaLista() {
@@ -345,9 +361,10 @@ async function iniciarEntradaNuvem() {
     console.warn('Firebase indisponível; usando o modo arquivo.', e);
     return abandonouEntrada ? undefined : entrarModoArquivo();
   }
-  if (abandonouEntrada) return;
+  // Ligados mesmo se o usuário já foi para o modo arquivo: "Entrar com perfil" reaproveita esta carga.
   document.getElementById('btn-trocar-perfil').addEventListener('click', trocarPerfil);
   document.getElementById('btn-pacientes').addEventListener('click', voltarParaLista);
+  if (abandonouEntrada) return;
   await telaPerfis.iniciar();
 }
 
@@ -382,6 +399,7 @@ function iniciar() {
   impressaoUI = montarImpressao({ coletarDados, odontograma: odontogramaUI });
   aplicarModo();
   document.getElementById('btn-novo').addEventListener('click', novoPaciente);
+  document.getElementById('btn-entrar-perfil').addEventListener('click', entrarComPerfil);
   document.getElementById('btn-abrir').addEventListener('click', abrirArquivo);
   document.getElementById('btn-imprimir').addEventListener('click', () => impressaoUI.imprimir());
   document.getElementById('btn-salvar-arquivo').addEventListener('click', salvarArquivo);
