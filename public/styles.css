@@ -177,6 +177,7 @@ fieldset.grupo { border: 0; padding: 0; margin: 0; min-width: 0; }
 .equipe-form h3 { margin: 0 0 .25rem; font-size: 1rem; }
 .equipe-form input[type=text], .equipe-form input[type=email] { font: inherit; padding: .45rem .6rem; border: 1px solid var(--borda); border-radius: .4rem; }
 .equipe-check { display: flex; align-items: center; gap: .4rem; margin: .25rem 0; }
+.btn-perigo { color: #a32020; border-color: #a32020; }
 .equipe-rodape { display: flex; justify-content: flex-end; margin-top: 1rem; }
 .historico-dialogo h2 { margin: 0 0 .75rem; font-size: 1.1rem; color: var(--destaque); }
 .historico-lista { list-style: none; margin: 0 0 1rem; padding: 0; max-height: 50vh; overflow: auto; }

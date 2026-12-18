@@ -29,3 +29,8 @@ test('mensagemErroEquipe traduz e-mail já usado', () => {
   assert.match(mensagemErroEquipe({ code: 'auth/email-already-in-use' }), /Já existe uma conta/);
   assert.match(mensagemErroEquipe({}), /Não foi possível/);
 });
+
+test('ordenarEquipe esconde os removidos', () => {
+  const r = ordenarEquipe([{ nome: 'Ana' }, { nome: 'Bia', removido: true, ativo: false }, { nome: 'Cid', removido: false }]);
+  assert.deepEqual(r.map((m) => m.nome), ['Ana', 'Cid']);
+});

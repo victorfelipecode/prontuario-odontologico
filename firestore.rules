@@ -15,7 +15,8 @@ service cloud.firestore {
         && request.auth.token.email != null
         && exists(caminhoMembro())
         && get(caminhoMembro()).data.get('uid', '') == request.auth.uid
-        && get(caminhoMembro()).data.get('ativo', true) == true;
+        && get(caminhoMembro()).data.get('ativo', true) == true
+        && get(caminhoMembro()).data.get('removido', false) != true;
     }
 
     function administrador() {
@@ -24,17 +25,22 @@ service cloud.firestore {
 
     function membroValido(email) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['email', 'nome', 'cro', 'uid', 'admin', 'ativo', 'criadoEm', 'criadoPor'])
+      return d.keys().hasOnly(['email', 'nome', 'cro', 'uid', 'admin', 'ativo', 'removido', 'criadoEm', 'criadoPor'])
         && d.email == email
         && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 120
         && d.get('cro', '') is string
         && d.uid is string && d.uid.size() > 0
         && d.admin is bool
-        && d.ativo is bool;
+        && d.ativo is bool
+        && d.get('removido', false) is bool
+        // Removido nunca fica com acesso.
+        && !(d.get('removido', false) == true && d.ativo == true);
     }
 
     match /autorizados/{email} {
-      // Cada um lê o próprio documento (mesmo inexistente, para mostrar "sem acesso").
+      // "Remover" não apaga: marca removido (some da lista, sem acesso) para o histórico continuar
+    // íntegro e para a pessoa poder ser restaurada se voltar.
+    // Cada um lê o próprio documento (mesmo inexistente, para mostrar "sem acesso").
       // O administrador lê todos (lista da tela Equipe).
       allow read: if (request.auth != null
           && request.auth.token.email != null

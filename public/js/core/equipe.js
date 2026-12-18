@@ -20,9 +20,9 @@ export function documentoMembro({ nome, email, cro, admin }, uid, criadoPor, ago
   return { email, nome, cro: cro ?? '', uid, admin: Boolean(admin), ativo: true, criadoEm: agoraIso, criadoPor };
 }
 
-// Lista ordenada para a tela: ativos primeiro, depois por nome.
+// Lista para a tela: sem os removidos; ativos primeiro, depois por nome.
 export function ordenarEquipe(membros) {
-  return [...membros].sort((a, b) =>
+  return membros.filter((m) => m.removido !== true).sort((a, b) =>
     (a.ativo === false) - (b.ativo === false) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
 }
 
@@ -34,6 +34,7 @@ const MENSAGENS = {
   'auth/admin-restricted-operation': 'A criação de contas está desligada no Firebase. Veja docs/publicacao.md.',
   'auth/network-request-failed': 'Sem conexão com a internet.',
   'permission-denied': 'Você não tem permissão para alterar a equipe.',
+  'ja-na-equipe': 'Este e-mail já está na equipe (veja a lista acima).',
 };
 
 export function mensagemErroEquipe(e) {

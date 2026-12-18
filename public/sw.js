@@ -1,7 +1,7 @@
 // Service worker mínimo: deixa a página abrir sem internet depois da primeira visita.
 // Rede primeiro, cache como reserva (assim uma versão nova do site vale assim que houver internet).
 // Troque o número em NOME_CACHE a cada publicação que mude a lista de arquivos.
-const NOME_CACHE = 'clinica-exemplo-v3';
+const NOME_CACHE = 'clinica-exemplo-v4';
 
 const ARQUIVOS = [
   './',

@@ -64,7 +64,9 @@ Quem é **administrador** vê o botão **Equipe** na tela de pacientes (canto su
 
 Se aparecer "Já existe uma conta com este e-mail", aquele e-mail já tem conta no Firebase. Use outro e-mail, ou peça ao responsável técnico para apagar a conta antiga em **Authentication → Users** e tente de novo.
 
-**Tirar o acesso de quem saiu:** em **Equipe**, clique em **Desativar** ao lado da pessoa. O acesso aos pacientes é cortado na hora. No aparelho dela, o sistema avisa que o acesso foi desativado na próxima vez que ela entrar. Para devolver o acesso, clique em **Reativar**. Ninguém é apagado: o histórico continua mostrando quem salvou cada versão.
+**Afastamento temporário** (férias, licença): em **Equipe**, clique em **Desativar**. O acesso aos pacientes é cortado na hora e a pessoa continua na lista. Para devolver o acesso, clique em **Reativar**.
+
+**Quem saiu da clínica:** clique em **Remover**. A pessoa perde o acesso na hora e sai da lista. No aparelho dela, o sistema avisa que o acesso foi desativado na próxima vez que ela entrar. O histórico dos prontuários continua mostrando o que ela salvou. Se ela voltar um dia, cadastre de novo com o mesmo e-mail: o sistema restaura a conta antiga (a pessoa entra com a senha que já tinha ou usa **Esqueci minha senha**).
 
 - Um administrador não consegue desativar nem rebaixar a si mesmo (evita que a clínica fique sem administrador). Outro administrador pode fazer isso.
 - Tenha sempre **pelo menos dois administradores**, para um cobrir o outro.

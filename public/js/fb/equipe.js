@@ -21,7 +21,16 @@ export async function listarEquipe(db) {
 // Cria a conta numa instância temporária (sem tocar na sessão do administrador) e depois
 // grava autorizados/{email} com o uid da conta. Se a gravação falhar, a conta recém-criada
 // é apagada, para não sobrar conta sem cadastro.
+// Devolve 'criado' ou 'restaurado' (pessoa removida antes, cadastrada de novo com o mesmo e-mail:
+// volta com a mesma conta e a senha antiga; pode usar "Esqueci minha senha").
 export async function cadastrarMembro(db, membro, criadoPor) {
+  const ref = doc(db, 'autorizados', membro.email);
+  const existente = await getDoc(ref);
+  if (existente.exists()) {
+    if (existente.data().removido !== true) throw Object.assign(new Error('ja-na-equipe'), { code: 'ja-na-equipe' });
+    await updateDoc(ref, { nome: membro.nome, cro: membro.cro ?? '', admin: Boolean(membro.admin), ativo: true, removido: false });
+    return 'restaurado';
+  }
   const cfg = configEfetiva();
   if (!cfg) throw new Error('Firebase não configurado.');
   const app = initializeApp(cfg.config, 'cadastro-' + Date.now());
@@ -40,6 +49,7 @@ export async function cadastrarMembro(db, membro, criadoPor) {
   } finally {
     await deleteApp(app).catch(() => {});
   }
+  return 'criado';
 }
 
 export async function alterarMembro(db, email, campos) {

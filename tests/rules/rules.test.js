@@ -229,3 +229,23 @@ test('administradora desativada perde os poderes de administradora', async () =>
   await assertFails(getDocs(collection(db, 'autorizados')));
   await assertFails(setDoc(doc(db, 'autorizados', 'nova@clinica.com'), membro('nova@clinica.com')));
 });
+
+test('administradora remove (removido + inativo) e restaura; removido não acessa', async () => {
+  const db = ana();
+  const ref = doc(db, 'autorizados', 'bia@clinica.com');
+  await assertFails(updateDoc(ref, { removido: true })); // removido com ativo true: negado
+  await assertFails(updateDoc(ref, { removido: 'sim', ativo: false }));
+  await assertSucceeds(updateDoc(ref, { removido: true, ativo: false }));
+  await assertFails(getDoc(doc(bia(), 'pacientes', 'x')));
+  await assertSucceeds(updateDoc(ref, { removido: false, ativo: true }));
+  await assertSucceeds(getDoc(doc(bia(), 'pacientes', 'x')));
+  await assertFails(deleteDoc(ref));
+  await assertFails(updateDoc(doc(db, 'autorizados', 'ana@clinica.com'), { removido: true, ativo: false }));
+});
+
+test('removido com ativo true gravado por fora (console) ainda não acessa', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'autorizados', 'bia@clinica.com'), { removido: true });
+  });
+  await assertFails(getDoc(doc(bia(), 'pacientes', 'x')));
+});
