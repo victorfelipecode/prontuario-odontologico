@@ -42,6 +42,11 @@ Se não houver internet ou login, clique em **Usar sem login (modo arquivo)** na
 ## 6. Onde guardar os arquivos e as fichas
 
 - **Arquivos `.json`:** coloque numa pasta que tenha **backup** (por exemplo, uma pasta sincronizada com a nuvem ou um HD externo copiado com frequência). Eles são a segunda cópia dos dados.
+- **Pasta própria (Chrome ou Edge no computador):** no primeiro **Salvar**, o sistema pergunta se você quer escolher uma pasta. Clique em **OK**, crie uma pasta (ex.: `Prontuários`, de preferência dentro do OneDrive ou Google Drive, para ter backup) e confirme. Daí em diante os arquivos vão direto para ela, sem passar por Downloads. Ao abrir o navegador de novo, ele pode pedir para **Permitir** o uso da pasta: clique em Permitir.
+  - Para trocar de pasta, use o botão **Pasta: …** no topo da ficha.
+  - Salvar o mesmo paciente no mesmo dia substitui o arquivo daquele dia. Dois pacientes com o mesmo nome ganham arquivos separados (`-2`, `-3`…).
+  - A permissão vale só para o prontuário: downloads de outros sites continuam indo para Downloads.
+  - No celular, no Safari e no Firefox essa opção não existe: os arquivos continuam indo para Downloads.
 - **Fichas impressas e assinadas:** guardar por **20 anos** (Lei 13.787/2018). A folha assinada é o documento oficial.
 - Não é possível apagar pacientes pelo sistema, de propósito.
 

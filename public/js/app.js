@@ -4,7 +4,8 @@ import { criarVazio, validarParaSalvar } from './core/prontuario.js';
 import { montarOdontograma } from './ui/odontograma.js';
 import { montarPlano, montarEvolucao } from './ui/tabelas.js';
 import { montarFormulario, escreverDados, lerDados, atualizarCondicionais } from './ui/form.js';
-import { baixarJson, escolherArquivos, lerArquivo } from './ui/arquivo.js';
+import { salvarCopia, escolherArquivos, lerArquivo } from './ui/arquivo.js';
+import { pastaSuportada, carregarPasta, escolherPasta, aoMudarPasta } from './ui/pasta.js';
 import { montarTermo } from './ui/termo.js';
 import { renderizarAlertas } from './ui/alertas-ui.js';
 import { montarImpressao } from './ui/impressao.js';
@@ -116,7 +117,7 @@ export function salvarArquivo() {
     document.getElementById('f-identificacao-nome')?.focus();
     return;
   }
-  baixarJson(dados);
+  salvarCopia(dados);
   // Na nuvem, o arquivo é só uma cópia: a nuvem não foi atualizada, então continua "não salvo" e o rascunho fica.
   if (estado.modo === 'nuvem') return;
   marcarSalvo(dados);
@@ -411,6 +412,21 @@ function ligarBotoesDoFim() {
   $('btn-imprimir-fim').addEventListener('click', () => $('btn-imprimir').click());
 }
 
+// Botão "Pasta dos arquivos": escolhe/troca a pasta onde o Salvar grava o .json (só Chrome/Edge de computador).
+function ligarPasta() {
+  const botao = document.getElementById('btn-pasta');
+  if (!pastaSuportada()) return;
+  botao.hidden = false;
+  aoMudarPasta((nome) => {
+    botao.textContent = nome ? `Pasta: ${nome}` : 'Pasta dos arquivos';
+    botao.title = nome
+      ? `Os arquivos .json vão para a pasta "${nome}". Clique para trocar.`
+      : 'Escolha uma pasta para os arquivos .json (senão vão para Downloads).';
+  });
+  botao.addEventListener('click', () => escolherPasta());
+  carregarPasta();
+}
+
 function montarCabecalho() {
   document.documentElement.style.setProperty('--destaque', CLINICA.corDestaque);
   document.getElementById('clinica-nome').textContent = CLINICA.nome;
@@ -447,6 +463,7 @@ function iniciar() {
   document.getElementById('btn-imprimir').addEventListener('click', () => impressaoUI.imprimir());
   document.getElementById('btn-salvar-arquivo').addEventListener('click', salvarArquivo);
   ligarBotoesDoFim();
+  ligarPasta();
   protegerSaida(() => estado.sujo);
   estado.dados = criarVazio(new Date());
   carregarDados(estado.dados);

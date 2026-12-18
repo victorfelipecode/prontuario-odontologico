@@ -25,6 +25,7 @@ A clínica precisava de um prontuário digital que:
 - **Perfis de um clique:** depois do primeiro login, cada pessoa fica com um perfil na tela "Quem está usando?" e troca de usuário sem digitar senha de novo.
 - **Rascunho automático:** se a página fechar no meio do atendimento, o trabalho é oferecido de volta.
 - **Importação em lote** de vários `.json` de uma vez.
+- **Pasta própria para os arquivos:** no Chrome e no Edge, o Salvar grava o `.json` direto numa pasta escolhida pela pessoa (API File System Access), em vez de espalhar arquivos em Downloads.
 - **Gestão da equipe:** quem é administrador cadastra pessoas (nome, e-mail, CRO e senha inicial), vê quem tem acesso e desativa quem saiu, sem abrir o console do Firebase. Há também "Esqueci minha senha".
 
 ## Decisões técnicas
@@ -40,7 +41,7 @@ A clínica precisava de um prontuário digital que:
 
 ## Testes
 
-- **48 testes unitários** da lógica pura: validação de CPF, valores em reais, idade, alertas, índice, odontograma, gravação, perfis, rascunho e equipe.
+- **50 testes unitários** da lógica pura: validação de CPF, valores em reais, idade, alertas, índice, odontograma, gravação, perfis, rascunho e equipe.
 - **18 testes das regras de segurança**, rodando no emulador do Firestore, incluindo o lote real que o app grava, conta com e-mail de outra pessoa, membro desativado e permissões de administrador.
 
 ```bash

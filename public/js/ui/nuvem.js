@@ -1,7 +1,7 @@
 // Ligação com a nuvem: salvar duplo, histórico (somente leitura/restaurar) e importação em lote.
 // Carregado dinamicamente pelo app.js (importa fb/repo.js): se o SDK falhar, o modo arquivo segue.
 import { validarParaSalvar } from '../core/prontuario.js';
-import { baixarJson, escolherArquivos, lerArquivo } from './arquivo.js';
+import { salvarCopia, escolherArquivos, lerArquivo } from './arquivo.js';
 import { mostrarEstado } from './estado.js';
 import { formatarDataHora } from '../core/rascunho-oferta.js';
 import * as repo from '../fb/repo.js';
@@ -25,7 +25,7 @@ export function criarNuvem(ctx) {
       $('f-identificacao-nome')?.focus();
       return;
     }
-    baixarJson(dados);
+    salvarCopia(dados); // arquivo primeiro (pasta escolhida ou Downloads); não espera para gravar na nuvem
     mostrarEstado('salvando');
     const edicoes = estado.edicoes;
     const idSalvo = dados.pacienteId;

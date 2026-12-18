@@ -7,7 +7,7 @@ html { scroll-behavior: auto; }
 
 /* Some na impressão */
 .topo, .barra-acoes, .faixa-versao, .menu-secoes, #estado-salvamento, #tela-perfis, #tela-pacientes,
-dialog, button:not(.odo-dente), .odo-decidua, .tab-acao, .imp-oculto { display: none !important; }
+dialog, .aviso-rapido, button:not(.odo-dente), .odo-decidua, .tab-acao, .imp-oculto { display: none !important; }
 
 /* Cabeçalho de impressão */
 .cab-impressao { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 8mm;
