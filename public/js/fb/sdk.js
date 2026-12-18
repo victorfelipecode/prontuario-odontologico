@@ -4,8 +4,9 @@ export {
   initializeApp, getApp, getApps, deleteApp,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 export {
-  initializeAuth, browserLocalPersistence, signInWithEmailAndPassword, signOut,
-  onAuthStateChanged, connectAuthEmulator,
+  initializeAuth, browserLocalPersistence, inMemoryPersistence, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser,
+  sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 export {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,

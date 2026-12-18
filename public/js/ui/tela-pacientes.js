@@ -18,7 +18,8 @@ function el(tag, attrs = {}, ...filhos) {
 
 // opcoes: { aoAbrir(id), aoNovo(), aoAbrirArquivo(), aoImportar(), aoTrocarPerfil() }
 export function montarTelaPacientes(container, opcoes) {
-  const { aoAbrir, aoNovo, aoAbrirArquivo, aoImportar, aoTrocarPerfil } = opcoes;
+  const { aoAbrir, aoNovo, aoAbrirArquivo, aoImportar, aoTrocarPerfil, aoEquipe } = opcoes;
+  const botaoEquipe = el('button', { type: 'button', class: 'btn btn-sec', id: 'pac-equipe', hidden: true, onclick: () => aoEquipe?.() }, 'Equipe');
   let desinscrever = null;
   let timerCarga = null;
   let lista = {};
@@ -42,6 +43,7 @@ export function montarTelaPacientes(container, opcoes) {
       el('h1', {}, 'Pacientes'),
       el('div', { class: 'topo-estado' },
         perfilEl,
+        botaoEquipe,
         el('button', { type: 'button', class: 'btn btn-sec', id: 'btn-trocar-perfil-lista', onclick: () => aoTrocarPerfil?.() }, 'Trocar perfil'))),
     el('div', { class: 'pac-acoes', role: 'toolbar', 'aria-label': 'Ações da lista de pacientes' },
       el('button', { type: 'button', class: 'btn btn-prim', id: 'pac-novo', onclick: () => aoNovo() }, '+ Novo paciente'),
@@ -106,6 +108,7 @@ export function montarTelaPacientes(container, opcoes) {
   }
 
   function parar() {
+    botaoEquipe.hidden = true;
     limparTimer();
     desinscrever?.();
     desinscrever = null;
@@ -159,5 +162,7 @@ export function montarTelaPacientes(container, opcoes) {
       ul.dataset.bloqueado = b ? '1' : '';
     },
     conhece: (id) => Object.hasOwn(lista, id),
+    // Botão "Equipe" só para administradores (as regras do banco também barram os demais).
+    mostrarEquipe: (sim) => { botaoEquipe.hidden = !sim; },
   };
 }

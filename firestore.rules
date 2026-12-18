@@ -1,21 +1,52 @@
 rules_version = '2';
-// Tudo negado por padrão. Só quem tem documento em autorizados/{e-mail em minúsculas} acessa.
+// Tudo negado por padrão. Só acessa quem tem documento em autorizados/{e-mail em minúsculas}
+// com o MESMO uid da conta (vínculo feito pelo administrador na tela Equipe) e ativo.
+// Assim, uma conta criada por outra pessoa com o e-mail de alguém da equipe não ganha acesso.
 // Sem exclusão pela página (retenção de 20 anos); versões só podem ser criadas.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function caminhoMembro() {
+      return /databases/$(database)/documents/autorizados/$(request.auth.token.email.lower());
+    }
+
     function autorizado() {
       return request.auth != null
         && request.auth.token.email != null
-        && exists(/databases/$(database)/documents/autorizados/$(request.auth.token.email.lower()));
+        && exists(caminhoMembro())
+        && get(caminhoMembro()).data.get('uid', '') == request.auth.uid
+        && get(caminhoMembro()).data.get('ativo', true) == true;
     }
 
-    // O app lê o próprio documento ao entrar (mesmo inexistente, para tratar como "sem acesso").
+    function administrador() {
+      return autorizado() && get(caminhoMembro()).data.get('admin', false) == true;
+    }
+
+    function membroValido(email) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'nome', 'cro', 'uid', 'admin', 'ativo', 'criadoEm', 'criadoPor'])
+        && d.email == email
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 120
+        && d.get('cro', '') is string
+        && d.uid is string && d.uid.size() > 0
+        && d.admin is bool
+        && d.ativo is bool;
+    }
+
     match /autorizados/{email} {
-      allow read: if request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() == email;
-      allow write: if false;
+      // Cada um lê o próprio documento (mesmo inexistente, para mostrar "sem acesso").
+      // O administrador lê todos (lista da tela Equipe).
+      allow read: if (request.auth != null
+          && request.auth.token.email != null
+          && request.auth.token.email.lower() == email)
+        || administrador();
+      allow create: if administrador() && membroValido(email);
+      // O administrador não altera o próprio cadastro (evita se trancar fora) nem troca o uid.
+      allow update: if administrador()
+        && email != request.auth.token.email.lower()
+        && membroValido(email)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
     }
 
     match /pacientes/{id} {

@@ -13,7 +13,7 @@ Antes de começar: tenha o Node 22 ou mais novo instalado, a pasta do projeto no
 ## B. Ligar os serviços
 
 4. **Authentication → Começar → Método de login:** ative **E-mail/senha** (somente a primeira opção; deixe "Link por e-mail" desligado).
-5. **Authentication → Configurações → Ações do usuário:** **desmarque "Ativar criação (cadastro)"**, o campo que permite *criação de contas pelo cliente*. **Este passo é obrigatório e a segurança do sistema depende dele:** as regras do banco não exigem e-mail verificado (usuários criados no painel nascem não verificados). Com o cadastro público ligado, qualquer pessoa poderia criar uma conta com um e-mail da lista de autorizados que ainda não tenha usuário e entrar. Confira de novo depois de salvar.
+5. **Authentication → Configurações → Ações do usuário:** deixe **marcado "Ativar criação (cadastro)"**. A tela **Equipe** do sistema cria as contas da equipe pelo navegador e precisa disso. É seguro: uma conta só acessa os dados se um administrador a cadastrou na tela Equipe (as regras conferem o e-mail **e** a identificação única da conta). Uma conta criada por outra pessoa, mesmo com o e-mail de alguém da equipe, não vê nada. Deixe **desmarcado "Ativar exclusão"**.
 6. **Firestore Database → Criar banco de dados:** escolha a localização **`southamerica-east1` (São Paulo)**. Essa escolha não pode ser mudada depois. Modo de produção (as regras entram no passo 9).
 7. **Hosting:** não precisa configurar nada no painel (o comando abaixo faz).
 8. **Configurações do projeto → Seus aplicativos → ícone `</>` (Web):** registre um app (nome qualquer, **sem** marcar o Hosting) e copie o trecho `firebaseConfig` que o Firebase mostra.
@@ -55,14 +55,23 @@ npx firebase deploy --only firestore:rules,hosting
 
 ## E. Cadastrar a equipe e testar
 
-13. **Cadastrar cada pessoa = dois passos, sempre os dois:**
-    - **Authentication → Users → Add user:** e-mail e senha.
-    - **Firestore Database → Iniciar coleção `autorizados`** (nas próximas, só *Add document*): em *ID do documento* escreva o **e-mail em letras minúsculas**, exatamente igual ao de Authentication, e crie os campos de texto `nome` e `cro` (deixe `cro` vazio para quem não é dentista).
+13. **Criar o primeiro administrador (só uma vez, pelo console):**
+    1. **Authentication → Users → Add user:** e-mail e senha da pessoa responsável da clínica.
+    2. Na lista de usuários, copie o **UID** dela (coluna *User UID*).
+    3. **Firestore Database → Iniciar coleção `autorizados`:** em *ID do documento* escreva o **e-mail em letras minúsculas**, exatamente igual ao de Authentication, e crie os campos:
+       - `email` (texto): o mesmo e-mail em minúsculas;
+       - `nome` (texto): ex. Dra. Maria Souza;
+       - `cro` (texto): número do CRO, ou vazio;
+       - `uid` (texto): o UID copiado no passo 2;
+       - `admin` (booleano): `true`;
+       - `ativo` (booleano): `true`.
+    4. **O resto da equipe é cadastrado pelo próprio sistema:** a administradora entra, abre **Equipe** (tela de pacientes, canto superior direito) e preenche nome, e-mail, CRO e senha inicial. Ver `docs/manual-de-uso.md`, item 7.
 14. **Teste de fumaça (em 2 aparelhos: computador e celular):**
     1. No computador, entre com um usuário, clique em **+ Novo paciente**, preencha o nome **"Paciente Fictício Teste"** e alguns campos, e clique em **Salvar**.
     2. No celular, entre com outro usuário (ou o mesmo) e confira se o paciente fictício aparece na busca em poucos segundos e abre com os mesmos dados.
     3. No celular, altere um campo e salve; no computador, confira que a alteração chegou e que **Histórico** mostra as duas versões.
     4. Teste também um e-mail que **não** está em `autorizados` (ou crie um usuário só em Authentication): o sistema deve dizer que o e-mail não tem acesso.
+    5. Na tela **Equipe**, desative uma pessoa de teste e confirme que ela não consegue mais abrir a lista de pacientes. Reative depois, se for o caso.
 15. **Apagar o paciente fictício pelo console (o sistema não apaga):** em **Firestore Database**:
     1. `pacientes` → abra o documento do paciente fictício (o ID começa com `p_`). Antes de apagar, anote o ID.
     2. Dentro dele, na subcoleção `versoes`, apague **todos** os documentos (os menus ⋮ → *Excluir documento*).
@@ -80,7 +89,7 @@ npx firebase deploy --only firestore:rules,hosting
 - **Retenção: 20 anos** (Lei 13.787/2018). O sistema não apaga pacientes nem versões.
 - **A folha impressa e assinada é o registro oficial** do atendimento; os dados do sistema são a cópia digital.
 - Os arquivos **`.json`** baixados em cada Salvar devem ir para **uma pasta com backup** (nuvem ou HD externo copiado com frequência).
-- A cada mudança de equipe, repita o item 13 (entrada) ou desative o usuário e apague o documento dele em `autorizados` (saída), conforme o manual.
+- A cada mudança de equipe, use a tela **Equipe**: **Cadastrar** (entrada) ou **Desativar** (saída), conforme o manual.
 
 ## H. Manutenção: tamanho do índice de pacientes
 
@@ -91,10 +100,10 @@ A lista de pacientes (busca) fica num único documento do Firestore, `indice/pac
 
 ## Resumo dos itens que não podem faltar
 
-- [ ] E-mail/senha ligado e **criação de contas pelo cliente desativada** (passo 5).
+- [ ] E-mail/senha ligado; **criação (cadastro) ligada** e **exclusão desligada** (passo 5).
 - [ ] Firestore em **`southamerica-east1`**.
 - [ ] `FIREBASE_CONFIG` colado em `public/js/config.js` e ID em `.firebaserc`.
 - [ ] `npx firebase deploy --only firestore:rules,hosting` concluído sem erro.
-- [ ] Cada usuário em **Authentication e** em `autorizados/<e-mail-em-minúsculas>` com `nome` e `cro`.
+- [ ] Primeiro administrador criado no console com `uid`, `admin: true` e `ativo: true` (passo 13); restante da equipe pela tela **Equipe**.
 - [ ] Teste de fumaça em 2 aparelhos e paciente fictício apagado (documento, `versoes` e item em `indice/pacientes`).
 - [ ] Quem montou o sistema removido do IAM; clínica única proprietária.

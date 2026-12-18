@@ -7,7 +7,7 @@ import {
   initializeAuth, browserLocalPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   connectAuthEmulator,
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,
-  doc, getDoc, terminate, clearIndexedDbPersistence,
+  doc, getDoc, terminate, clearIndexedDbPersistence, sendPasswordResetEmail,
 } from './sdk.js';
 
 export const perfisRepo = criarRepositorioPerfis(localStorage);
@@ -58,6 +58,21 @@ async function fecharInstancia(uid, { sair, limparCache = false }) {
 
 const SEM_ACESSO = 'Este e-mail não tem acesso ao prontuário.';
 const erroSemAcesso = () => Object.assign(new Error(SEM_ACESSO), { name: 'SemAcesso' });
+const erroAcessoDesativado = () => Object.assign(
+  new Error('Seu acesso ao prontuário foi desativado. Fale com o administrador da clínica.'), { name: 'SemAcesso' });
+
+// "Esqueci minha senha": o Firebase manda um link para o e-mail. Não revela se o e-mail existe.
+export async function redefinirSenha(email) {
+  const emailNorm = String(email).trim().toLowerCase();
+  const temp = abrirInstancia('senha');
+  try {
+    await sendPasswordResetEmail(temp.auth, emailNorm);
+  } catch (e) {
+    if (e?.code !== 'auth/user-not-found') throw e;
+  } finally {
+    await fecharInstancia('senha', { sair: false }).catch(() => {});
+  }
+}
 
 export async function entrar(email, senha) {
   const emailNorm = String(email).trim().toLowerCase();
@@ -74,7 +89,11 @@ export async function entrar(email, senha) {
       throw e;
     }
     if (!snap.exists()) throw erroSemAcesso();
-    nome = snap.data().nome || emailNorm;
+    const membro = snap.data();
+    // O cadastro vale só para a conta que o administrador criou (mesmo uid) e enquanto estiver ativo.
+    if (membro.uid !== user.uid) throw erroSemAcesso();
+    if (membro.ativo === false) throw erroAcessoDesativado();
+    nome = membro.nome || emailNorm;
   } catch (e) {
     await fecharInstancia('novo', { sair: true }).catch(() => {});
     throw e;

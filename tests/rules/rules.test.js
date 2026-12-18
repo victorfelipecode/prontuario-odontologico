@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
+  doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch,
 } from 'firebase/firestore';
 import { criarVazio } from '../../public/js/core/prontuario.js';
 import { montarGravacao } from '../../public/js/core/gravacao.js';
@@ -27,8 +27,12 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'autorizados', 'ana@clinica.com'), { nome: 'Dra. Ana', cro: 'SP-1' });
-    await setDoc(doc(db, 'autorizados', 'bia@clinica.com'), { nome: 'Bia' });
+    await setDoc(doc(db, 'autorizados', 'ana@clinica.com'),
+      { email: 'ana@clinica.com', nome: 'Dra. Ana', cro: 'SP-1', uid: 'uid-ana', admin: true, ativo: true });
+    await setDoc(doc(db, 'autorizados', 'bia@clinica.com'),
+      { email: 'bia@clinica.com', nome: 'Bia', uid: 'uid-bia', admin: false, ativo: true });
+    await setDoc(doc(db, 'autorizados', 'cleo@clinica.com'),
+      { email: 'cleo@clinica.com', nome: 'Cleo', uid: 'uid-cleo', admin: false, ativo: false });
     await setDoc(doc(db, 'pacientes', 'x'), { versao: 1, dados: {} });
     await setDoc(doc(db, 'pacientes', 'x', 'versoes', '1'), { dados: {}, salvoEm: agoraIso });
     await setDoc(doc(db, 'indice', 'pacientes'), { lista: {} });
@@ -75,7 +79,7 @@ test('autorizada (ana): cria e atualiza paciente, cria versão, atualiza índice
 });
 
 test('e-mail em maiúsculas no token também é autorizado', async () => {
-  const db = como('uid-ana2', 'Ana@Clinica.com');
+  const db = como('uid-ana', 'Ana@Clinica.com');
   await assertSucceeds(getDoc(doc(db, 'pacientes', 'x')));
   await assertSucceeds(setDoc(doc(db, 'pacientes', 'z'), { versao: 1 }));
   await assertSucceeds(getDoc(doc(db, 'autorizados', 'ana@clinica.com')));
@@ -119,14 +123,16 @@ test('ana: apagar paciente, versão ou índice é negado; alterar versão negado
   await assertFails(deleteDoc(doc(db, 'indice', 'pacientes')));
 });
 
-test('autorizados: ler o próprio (existente ou não) ok; outros e gravar negados', async () => {
-  const db = ana();
-  await assertSucceeds(getDoc(doc(db, 'autorizados', 'ana@clinica.com')));
+test('autorizados (não administradora): ler o próprio ok; outros, listar e gravar negados', async () => {
+  const db = bia();
+  await assertSucceeds(getDoc(doc(db, 'autorizados', 'bia@clinica.com')));
   await assertFails(getDoc(doc(db, 'autorizados', 'outro@x.com')));
-  await assertFails(getDoc(doc(db, 'autorizados', 'bia@clinica.com')));
+  await assertFails(getDoc(doc(db, 'autorizados', 'ana@clinica.com')));
+  await assertFails(getDocs(collection(db, 'autorizados')));
   await assertFails(setDoc(doc(db, 'autorizados', 'qualquer'), { nome: 'x' }));
-  await assertFails(setDoc(doc(db, 'autorizados', 'ana@clinica.com'), { nome: 'x' }));
-  await assertFails(deleteDoc(doc(db, 'autorizados', 'ana@clinica.com')));
+  await assertFails(setDoc(doc(db, 'autorizados', 'bia@clinica.com'), { nome: 'x' }));
+  await assertFails(updateDoc(doc(db, 'autorizados', 'bia@clinica.com'), { admin: true }));
+  await assertFails(deleteDoc(doc(db, 'autorizados', 'bia@clinica.com')));
   // intruso lê o próprio documento inexistente (o app trata como "sem acesso"), mas não grava
   const i = intruso();
   const snap = await assertSucceeds(getDoc(doc(i, 'autorizados', 'intruso@x.com')));
@@ -158,4 +164,68 @@ test('índice: substituir a lista apagando chaves existentes é negado; merge e 
   await assertSucceeds(setDoc(ref, { lista: { d: { nome: 'D' } } }, { merge: true }));
   const lista = (await getDoc(ref)).data().lista;
   assert.deepEqual(Object.keys(lista).sort(), ['a', 'b', 'c', 'd']);
+});
+
+const membro = (email, extra = {}) => ({
+  email, nome: 'Nova Pessoa', cro: '', uid: 'uid-nova', admin: false, ativo: true,
+  criadoEm: agoraIso, criadoPor: 'ana@clinica.com', ...extra,
+});
+
+test('conta com e-mail autorizado mas uid diferente (criada por outra pessoa): negado', async () => {
+  const db = como('uid-impostor', 'bia@clinica.com');
+  await assertFails(getDoc(doc(db, 'pacientes', 'x')));
+  await assertFails(setDoc(doc(db, 'pacientes', 'w'), { versao: 1 }));
+  await assertFails(getDoc(doc(db, 'indice', 'pacientes')));
+});
+
+test('membro desativado: perde o acesso aos pacientes', async () => {
+  const db = como('uid-cleo', 'cleo@clinica.com');
+  await assertFails(getDoc(doc(db, 'pacientes', 'x')));
+  await assertFails(getDoc(doc(db, 'indice', 'pacientes')));
+  // ainda lê o próprio cadastro (o app mostra "acesso desativado")
+  await assertSucceeds(getDoc(doc(db, 'autorizados', 'cleo@clinica.com')));
+});
+
+test('administradora: lista a equipe e cadastra membro válido', async () => {
+  const db = ana();
+  const snap = await assertSucceeds(getDocs(collection(db, 'autorizados')));
+  assert.equal(snap.size, 3);
+  await assertSucceeds(setDoc(doc(db, 'autorizados', 'nova@clinica.com'), membro('nova@clinica.com')));
+});
+
+test('cadastro inválido é negado (campo extra, sem uid, e-mail diferente do ID, nome vazio)', async () => {
+  const db = ana();
+  await assertFails(setDoc(doc(db, 'autorizados', 'a@x.com'), membro('a@x.com', { senha: '123' })));
+  const semUid = membro('b@x.com'); delete semUid.uid;
+  await assertFails(setDoc(doc(db, 'autorizados', 'b@x.com'), semUid));
+  await assertFails(setDoc(doc(db, 'autorizados', 'c@x.com'), membro('outro@x.com')));
+  await assertFails(setDoc(doc(db, 'autorizados', 'd@x.com'), membro('d@x.com', { nome: '' })));
+  await assertFails(setDoc(doc(db, 'autorizados', 'e@x.com'), membro('e@x.com', { admin: 'sim' })));
+});
+
+test('não administradora e desativado não cadastram ninguém', async () => {
+  await assertFails(setDoc(doc(bia(), 'autorizados', 'nova@clinica.com'), membro('nova@clinica.com')));
+  const cleo = como('uid-cleo', 'cleo@clinica.com');
+  await assertFails(setDoc(doc(cleo, 'autorizados', 'nova@clinica.com'), membro('nova@clinica.com')));
+  await assertFails(getDocs(collection(cleo, 'autorizados')));
+});
+
+test('administradora: desativa e promove outros; não altera a si mesma, não troca uid, não apaga', async () => {
+  const db = ana();
+  const ref = doc(db, 'autorizados', 'bia@clinica.com');
+  await assertSucceeds(updateDoc(ref, { ativo: false }));
+  await assertSucceeds(updateDoc(ref, { ativo: true, admin: true }));
+  await assertFails(updateDoc(ref, { uid: 'uid-outro' }));
+  await assertFails(deleteDoc(ref));
+  await assertFails(updateDoc(doc(db, 'autorizados', 'ana@clinica.com'), { admin: false }));
+  await assertFails(updateDoc(doc(db, 'autorizados', 'ana@clinica.com'), { ativo: false }));
+});
+
+test('administradora desativada perde os poderes de administradora', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'autorizados', 'ana@clinica.com'), { ativo: false });
+  });
+  const db = ana();
+  await assertFails(getDocs(collection(db, 'autorizados')));
+  await assertFails(setDoc(doc(db, 'autorizados', 'nova@clinica.com'), membro('nova@clinica.com')));
 });

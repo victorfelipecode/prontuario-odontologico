@@ -66,7 +66,20 @@ export function criarTelaPerfis({ sessao, aoEntrar, aoUsarArquivo, ativa = () =>
     const senha = el('input', { type: 'password', id: 'login-senha', name: 'senha', autocomplete: 'current-password', required: true });
     const entrar = el('button', { type: 'submit', class: 'btn btn-prim', id: 'btn-entrar' }, 'Entrar');
     const arquivo = el('button', { type: 'button', class: 'btn-link', id: 'btn-modo-arquivo', onclick: aoUsarArquivo }, 'Usar sem login (modo arquivo)');
-    const extras = [arquivo];
+    const esqueci = el('button', {
+      type: 'button', class: 'btn-link', id: 'btn-esqueci-senha',
+      onclick: async () => {
+        const alvo = email.value.trim();
+        if (!alvo) { erro.textContent = 'Digite seu e-mail acima e clique de novo em "Esqueci minha senha".'; email.focus(); return; }
+        try {
+          await sessao.redefinirSenha(alvo);
+          erro.textContent = `Se o e-mail ${alvo} tiver conta, chegará um link para criar uma senha nova. Veja também a caixa de spam.`;
+        } catch (e) {
+          erro.textContent = mensagemDeErro(e);
+        }
+      },
+    }, 'Esqueci minha senha');
+    const extras = [esqueci, arquivo];
     if (repo.listar().length > 0) {
       extras.unshift(el('button', { type: 'button', class: 'btn-link', id: 'btn-voltar-perfis', onclick: () => mostrarPerfis() }, 'Voltar'));
     }

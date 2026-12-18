@@ -25,6 +25,7 @@ export const estado = {
 };
 
 let telaPerfis = null;
+let equipe = null; // { fb: fb/equipe.js, abrir: ui/tela-equipe.js#abrirEquipe }, carregados com a nuvem
 let nuvem = null; // ui/nuvem.js, carregado sob demanda
 let pacientesUI = null; // ui/tela-pacientes.js, carregado sob demanda
 export const obterNuvem = () => nuvem; // a lista de pacientes usa abrirPaciente/importar
@@ -182,6 +183,8 @@ function aplicarModo() {
   for (const id of ['btn-pacientes', 'btn-salvar', 'btn-historico', 'btn-importar', 'btn-trocar-perfil']) {
     document.getElementById(id).hidden = !nuvem;
   }
+  // Com perfil, "Salvar" já baixa o arquivo e grava no banco: o "Salvar arquivo" só confundiria.
+  document.getElementById('btn-salvar-arquivo').hidden = nuvem;
   // No modo arquivo, volta para o login/perfis (só quando há Firebase configurado).
   document.getElementById('btn-entrar-perfil').hidden = nuvem || !configEfetiva();
   const ativo = document.getElementById('perfil-ativo');
@@ -205,8 +208,29 @@ export function entrarNoApp({ perfil, db }) {
   aplicarModo();
   mostrarTela('tela-pacientes');
   pacientesUI.iniciar(db, { perfil });
+  verificarCadastro(db, perfil);
   // Rascunho que ficou de uma sessão anterior: oferecido uma vez, antes de qualquer autosalvamento.
   if (!estado.sujo && oferecerRascunhoPendente(null)) mostrarTela('tela-prontuario');
+}
+
+// Confere o próprio cadastro a cada entrada: mostra "Equipe" a administradores e avisa
+// quem teve o acesso desativado. Sem internet, segue em frente (as regras do banco decidem).
+async function verificarCadastro(db, perfil) {
+  let cadastro;
+  try {
+    cadastro = await equipe?.fb.lerMeuCadastro(db, perfil.email);
+  } catch (e) {
+    console.warn('Não foi possível conferir o cadastro agora.', e);
+    return;
+  }
+  if (estado.db !== db) return; // trocou de perfil enquanto lia
+  const valido = cadastro && cadastro.uid === perfil.uid && cadastro.ativo !== false;
+  if (!valido) {
+    alert('Seu acesso ao prontuário foi desativado. Fale com o administrador da clínica.');
+    trocarPerfil();
+    return;
+  }
+  pacientesUI.mostrarEquipe(cadastro.admin === true);
 }
 
 function entrarModoArquivo() {
@@ -337,12 +361,15 @@ async function iniciarEntrada() {
 
 async function iniciarEntradaNuvem() {
   try {
-    const [sessao, { criarTelaPerfis }, { criarNuvem }, { montarTelaPacientes }] = await Promise.all([
+    const [sessao, { criarTelaPerfis }, { criarNuvem }, { montarTelaPacientes }, equipeFb, { abrirEquipe }] = await Promise.all([
       import('./fb/sessao.js'),
       import('./ui/tela-perfis.js'),
       import('./ui/nuvem.js'),
       import('./ui/tela-pacientes.js'),
+      import('./fb/equipe.js'),
+      import('./ui/tela-equipe.js'),
     ]);
+    equipe = { fb: equipeFb, abrir: abrirEquipe };
     nuvem = criarNuvem({ estado, coletarDados, carregarDados, marcarSalvo, marcarSujo, atualizarIndicador });
     pacientesUI = montarTelaPacientes(document.getElementById('tela-pacientes'), {
       aoAbrir: abrirDaLista,
@@ -350,6 +377,7 @@ async function iniciarEntradaNuvem() {
       aoAbrirArquivo: abrirArquivoDaLista,
       aoImportar: () => nuvem.importar(),
       aoTrocarPerfil: trocarPerfil,
+      aoEquipe: () => equipe.abrir({ equipe: equipe.fb, db: estado.db, meuEmail: estado.perfil?.email }),
     });
     telaPerfis = criarTelaPerfis({
       sessao,
@@ -366,6 +394,21 @@ async function iniciarEntradaNuvem() {
   document.getElementById('btn-pacientes').addEventListener('click', voltarParaLista);
   if (abandonouEntrada) return;
   await telaPerfis.iniciar();
+}
+
+// Botões no fim da ficha: repetem o Salvar e o Imprimir do topo, com o mesmo estado
+// (desabilitado durante o salvamento e na versão somente leitura).
+function ligarBotoesDoFim() {
+  const $ = (id) => document.getElementById(id);
+  const salvarDoTopo = () => ($('btn-salvar').hidden ? $('btn-salvar-arquivo') : $('btn-salvar'));
+  const sincronizar = () => { $('btn-salvar-fim').disabled = salvarDoTopo().disabled; };
+  const observador = new MutationObserver(sincronizar);
+  for (const id of ['btn-salvar', 'btn-salvar-arquivo']) {
+    observador.observe($(id), { attributes: true, attributeFilter: ['disabled', 'hidden'] });
+  }
+  sincronizar();
+  $('btn-salvar-fim').addEventListener('click', () => { const b = salvarDoTopo(); if (!b.disabled) b.click(); });
+  $('btn-imprimir-fim').addEventListener('click', () => $('btn-imprimir').click());
 }
 
 function montarCabecalho() {
@@ -403,6 +446,7 @@ function iniciar() {
   document.getElementById('btn-abrir').addEventListener('click', abrirArquivo);
   document.getElementById('btn-imprimir').addEventListener('click', () => impressaoUI.imprimir());
   document.getElementById('btn-salvar-arquivo').addEventListener('click', salvarArquivo);
+  ligarBotoesDoFim();
   protegerSaida(() => estado.sujo);
   estado.dados = criarVazio(new Date());
   carregarDados(estado.dados);

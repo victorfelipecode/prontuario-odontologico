@@ -25,6 +25,7 @@ A clínica precisava de um prontuário digital que:
 - **Perfis de um clique:** depois do primeiro login, cada pessoa fica com um perfil na tela "Quem está usando?" e troca de usuário sem digitar senha de novo.
 - **Rascunho automático:** se a página fechar no meio do atendimento, o trabalho é oferecido de volta.
 - **Importação em lote** de vários `.json` de uma vez.
+- **Gestão da equipe:** quem é administrador cadastra pessoas (nome, e-mail, CRO e senha inicial), vê quem tem acesso e desativa quem saiu, sem abrir o console do Firebase. Há também "Esqueci minha senha".
 
 ## Decisões técnicas
 
@@ -35,12 +36,12 @@ A clínica precisava de um prontuário digital que:
 | Uma instância do Firebase por perfil | Cada pessoa mantém a própria sessão e o próprio cache no aparelho |
 | Índice de busca num único documento | Uma leitura carrega a lista inteira; a busca acontece no cliente |
 | SDK do Firebase carregado sob demanda | Se o Firebase não carregar, o modo arquivo continua funcionando |
-| Regras do Firestore com lista de autorizados | Só e-mails cadastrados leem ou gravam; versões não podem ser alteradas; nada pode ser apagado |
+| Regras do Firestore com lista de autorizados amarrada ao uid | Só contas cadastradas por um administrador (e-mail **e** uid conferidos, e ativas) leem ou gravam; versões não podem ser alteradas; nada pode ser apagado |
 
 ## Testes
 
-- **43 testes unitários** da lógica pura: validação de CPF, valores em reais, idade, alertas, índice, odontograma, gravação, perfis e rascunho.
-- **11 testes das regras de segurança**, rodando no emulador do Firestore, incluindo o lote real que o app grava.
+- **48 testes unitários** da lógica pura: validação de CPF, valores em reais, idade, alertas, índice, odontograma, gravação, perfis, rascunho e equipe.
+- **18 testes das regras de segurança**, rodando no emulador do Firestore, incluindo o lote real que o app grava, conta com e-mail de outra pessoa, membro desativado e permissões de administrador.
 
 ```bash
 npm install

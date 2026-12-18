@@ -1,7 +1,7 @@
 // Service worker mínimo: deixa a página abrir sem internet depois da primeira visita.
 // Rede primeiro, cache como reserva (assim uma versão nova do site vale assim que houver internet).
 // Troque o número em NOME_CACHE a cada publicação que mude a lista de arquivos.
-const NOME_CACHE = 'clinica-exemplo-v1';
+const NOME_CACHE = 'clinica-exemplo-v2';
 
 const ARQUIVOS = [
   './',
@@ -11,6 +11,7 @@ const ARQUIVOS = [
   'js/app.js',
   'js/config.js',
   'js/core/alertas.js',
+  'js/core/equipe.js',
   'js/core/gravacao.js',
   'js/core/indice.js',
   'js/core/odonto.js',
@@ -19,6 +20,7 @@ const ARQUIVOS = [
   'js/core/rascunho-oferta.js',
   'js/core/schema.js',
   'js/core/validacao.js',
+  'js/fb/equipe.js',
   'js/fb/repo.js',
   'js/fb/sdk.js',
   'js/fb/sessao.js',
@@ -31,6 +33,7 @@ const ARQUIVOS = [
   'js/ui/odontograma.js',
   'js/ui/rascunho.js',
   'js/ui/tabelas.js',
+  'js/ui/tela-equipe.js',
   'js/ui/tela-pacientes.js',
   'js/ui/tela-perfis.js',
   'js/ui/termo.js',

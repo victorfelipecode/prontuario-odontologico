@@ -24,6 +24,7 @@ Na tela **Pacientes**, digite no campo de busca parte do nome (com ou sem acento
 
 - **+ Novo paciente** abre uma ficha em branco. O nome é obrigatório.
 - Os números no topo (1 a 9) levam direto a cada parte da ficha. O odontograma e as tabelas (plano de tratamento e evolução) preenchem pelos botões da própria tela.
+- Os botões **Salvar** e **Imprimir/PDF** aparecem no topo e também **no fim da ficha**, para não precisar subir a página.
 - **Salvar** faz duas coisas ao mesmo tempo: grava na nuvem (aparece em todos os aparelhos em poucos segundos) **e baixa um arquivo `.json`** no aparelho. **Confira se o arquivo `.json` foi baixado** (o navegador pode bloquear o download ou o aviso de salvamento pode ser fechado sem querer): ele é a segunda cópia dos dados.
 - O indicador no topo mostra o estado: *salvando*, *salvo na nuvem*, *pendente* (sem internet: sincroniza sozinho quando a conexão voltar) ou *erro* (tente de novo).
 - Se outra pessoa alterou o mesmo paciente depois que você abriu, o sistema avisa e pergunta se deseja salvar por cima. A versão anterior nunca se perde: fica no **Histórico**.
@@ -46,17 +47,23 @@ Se não houver internet ou login, clique em **Usar sem login (modo arquivo)** na
 
 ## 7. Equipe: quando alguém entra ou sai
 
-Isto é feito no site do Firebase (console), pela pessoa responsável da clínica, com a conta Google da clínica. Não existe cadastro pela página.
+Quem é **administrador** vê o botão **Equipe** na tela de pacientes (canto superior direito). Ali aparece a lista de quem tem acesso.
 
-**Dar acesso a uma pessoa nova** (os dois passos são obrigatórios):
+**Dar acesso a uma pessoa nova:**
 
-1. **Authentication → Users → Add user:** e-mail e senha da pessoa.
-2. **Firestore Database → coleção `autorizados` → Add document:** em *Document ID* escreva o **e-mail em letras minúsculas** (ex.: `maria@clinica.com`) e crie os campos de texto `nome` (ex.: Maria Souza) e `cro` (número do CRO; deixe vazio para quem não é dentista).
+1. Clique em **Equipe**.
+2. Em **Cadastrar pessoa**, preencha nome, e-mail, CRO (só para dentistas) e uma **senha inicial** (mínimo 6 caracteres).
+3. Marque **Administrador** só se a pessoa também puder cadastrar e desativar outras.
+4. Clique em **Cadastrar**. Passe o e-mail e a senha inicial para a pessoa, de preferência pessoalmente.
+5. A pessoa entra pela tela **Entrar** (ou **+ Adicionar perfil**). Para trocar a senha, ela usa **Esqueci minha senha** na tela de entrada e segue o link que chega por e-mail.
 
-Com só um dos dois passos a pessoa não consegue usar o sistema.
+Se aparecer "Já existe uma conta com este e-mail", aquele e-mail já tem conta no Firebase. Use outro e-mail, ou peça ao responsável técnico para apagar a conta antiga em **Authentication → Users** e tente de novo.
 
-**Tirar o acesso de quem saiu:** em **Authentication → Users**, clique nos três pontinhos do usuário e escolha **Disable account** (ou **Delete account**). Apague também o documento dela em `autorizados`. A pessoa deixa de acessar os dados e o perfil dela pede para entrar de novo (essa mudança pode levar até cerca de 1 hora para valer em aparelhos já conectados; o documento em `autorizados` bloqueia o acesso na hora).
+**Tirar o acesso de quem saiu:** em **Equipe**, clique em **Desativar** ao lado da pessoa. O acesso aos pacientes é cortado na hora. No aparelho dela, o sistema avisa que o acesso foi desativado na próxima vez que ela entrar. Para devolver o acesso, clique em **Reativar**. Ninguém é apagado: o histórico continua mostrando quem salvou cada versão.
 
-**Aparelho perdido ou roubado:** desative o usuário em **Authentication** e apague o documento em `autorizados` imediatamente. Depois crie uma senha nova para a pessoa. O que **fica no aparelho**, mesmo com o perfil removido ou o acesso cortado: os arquivos `.json` baixados (pasta Downloads), o rascunho não salvo (no navegador) e uma cópia temporária da lista e das fichas já abertas (cache do perfil). Por isso, num aparelho perdido: (1) troque as senhas e desative o usuário no Firebase; (2) apague o documento em `autorizados`; (3) se o aparelho for recuperado ou entregue a outra pessoa, remova o perfil (**Remover deste aparelho**) e apague os `.json` da pasta Downloads. Se possível, ative a senha/bloqueio de tela do aparelho.
+- Um administrador não consegue desativar nem rebaixar a si mesmo (evita que a clínica fique sem administrador). Outro administrador pode fazer isso.
+- Tenha sempre **pelo menos dois administradores**, para um cobrir o outro.
 
-**Segurança do cadastro:** o item **criação de contas pelo cliente** (cadastro público) tem que ficar **desativado** no Firebase. A segurança do sistema depende disso: o sistema não exige que o e-mail seja confirmado, então, com o cadastro público ligado, alguém poderia criar uma conta usando um e-mail que está em `autorizados` mas ainda não tem usuário, e entrar. Com o cadastro público desligado, só quem a clínica criou em **Authentication** consegue ter conta. Veja `docs/publicacao.md`.
+**Aparelho perdido ou roubado:** desative a pessoa em **Equipe** imediatamente e peça para ela trocar a senha (**Esqueci minha senha**). O que **fica no aparelho**, mesmo com o acesso cortado: os arquivos `.json` baixados (pasta Downloads), o rascunho não salvo (no navegador) e uma cópia temporária da lista e das fichas já abertas (cache do perfil). Por isso, se o aparelho for recuperado ou entregue a outra pessoa, remova o perfil (**Remover deste aparelho**) e apague os `.json` da pasta Downloads. Se possível, ative a senha/bloqueio de tela do aparelho.
+
+**Segurança do cadastro:** qualquer pessoa pode criar uma conta no Firebase, mas uma conta só vê pacientes se um administrador a cadastrou na tela **Equipe**. O sistema confere o e-mail e a identificação única da conta, então uma conta criada por fora com o e-mail de alguém da equipe não tem acesso. Veja `docs/publicacao.md`.

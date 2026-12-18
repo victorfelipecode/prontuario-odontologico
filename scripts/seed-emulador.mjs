@@ -10,10 +10,12 @@ const usuarios = [
   { email: 'bia@clinica.com', senha: 'senha123', nome: 'Bia Recepção' },
   { email: 'intruso@x.com', senha: 'senha123', nome: 'Intruso' },
 ];
+// Ana é administradora (vê o botão "Equipe"); Bia é da equipe. O uid vem da conta criada no Auth.
 const autorizados = [
-  { email: 'ana@clinica.com', campos: { nome: 'Dra. Ana Souza', cro: 'SP-12345' } },
-  { email: 'bia@clinica.com', campos: { nome: 'Bia Recepção' } },
+  { email: 'ana@clinica.com', campos: { nome: 'Dra. Ana Souza', cro: 'SP-12345', admin: true } },
+  { email: 'bia@clinica.com', campos: { nome: 'Bia Recepção', cro: '', admin: false } },
 ];
+const LOGIN = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key';
 
 async function criarUsuario(u) {
   const r = await fetch(AUTH, {
@@ -27,8 +29,26 @@ async function criarUsuario(u) {
   throw new Error(`Auth ${u.email}: ${JSON.stringify(corpo)}`);
 }
 
+async function uidDe(email) {
+  const u = usuarios.find((x) => x.email === email);
+  const r = await fetch(LOGIN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: u.email, password: u.senha, returnSecureToken: true }),
+  });
+  const corpo = await r.json();
+  if (!r.ok) throw new Error(`Login ${email}: ${JSON.stringify(corpo)}`);
+  return corpo.localId;
+}
+
+const valor = (v) => (typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v });
+
 async function gravarAutorizado(a) {
-  const fields = Object.fromEntries(Object.entries(a.campos).map(([k, v]) => [k, { stringValue: v }]));
+  const doc = {
+    email: a.email, ...a.campos, uid: await uidDe(a.email), ativo: true,
+    criadoEm: new Date().toISOString(), criadoPor: 'seed',
+  };
+  const fields = Object.fromEntries(Object.entries(doc).map(([k, v]) => [k, valor(v)]));
   const r = await fetch(`${FS}/autorizados/${encodeURIComponent(a.email)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
